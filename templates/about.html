@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}About - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero compact">
+  <div class="container">
+    <span class="eyebrow">About</span>
+    <h1>About this project</h1>
+    <p class="lead">{{ site_name }} is a student machine learning project that detects phishing emails from their words, and shows its reasoning.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="card" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
+      <img src="{{ url_for('static', filename='logo-full.svg') }}" alt="{{ site_name }} logo" style="height:64px">
+      <p class="muted small" style="margin:0;max-width:520px"><b style="color:var(--ink)">Our logo:</b> an envelope inside a shield, meaning your inbox, protected. It was drawn for this project, so it is free to use. Files: <code>static/logo.svg</code> and <code>static/logo-full.svg</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="gap:48px;align-items:start">
+      <div>
+        <h2>The problem</h2>
+        <p class="muted">Phishing emails pretend to come from a trusted source, such as a bank, a delivery company or PayPal, to trick people into giving away passwords, card details or money. It is one of the most common ways cyber attacks start.</p>
+        <p class="muted">This project trains a model to recognise the language of phishing emails, and puts it behind a simple website so anyone can check an email.</p>
+      </div>
+      <div>
+        <h2>The approach</h2>
+        <p class="muted">The model uses <b>TF-IDF</b> to turn email text into numbers, and <b>Logistic Regression</b> to classify it. Naive Bayes and Linear SVM were also compared. Logistic Regression was chosen because it is accurate, fast, and its word weights explain each decision.</p>
+        <p class="muted">See <a href="/how-it-works">How it works</a> for the full explanation and <a href="/data">Data &amp; results</a> for the scores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Technology</span><h2>Built with</h2></div>
+    <div class="grid grid-4">
+      <div class="card"><h3>Python</h3><p class="muted small" style="margin:0">The language for all the code: data cleaning, training, testing and the website.</p></div>
+      <div class="card"><h3>scikit-learn</h3><p class="muted small" style="margin:0">TF-IDF, Logistic Regression, the train/test split and the scores.</p></div>
+      <div class="card"><h3>pandas</h3><p class="muted small" style="margin:0">Loading, cleaning and exploring the 18,650-email dataset.</p></div>
+      <div class="card"><h3>Flask</h3><p class="muted small" style="margin:0">The web server that runs this website and the model behind it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="limitations">
+  <div class="container">
+    <div class="grid grid-2" style="gap:48px;align-items:start">
+      <div>
+        <h2>Limitations</h2>
+        <p class="muted">Being honest about what a model can't do is as important as its score.</p>
+        <ul class="tips muted">
+          <li><b>Links can make an email look safer.</b> In this dataset, links appear more often in safe emails than in phishing ones, so the model learned that a link is a slight sign of a <i>safe</i> email.</li>
+          <li><b>Dataset bias.</b> Many safe emails come from the Enron company email archive, so short, casual personal messages can be wrongly flagged as phishing.</li>
+          <li><b>It only reads words.</b> It doesn't check who really sent the email, where links really go, or attachments.</li>
+          <li><b>Language.</b> It was trained on English emails only.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 id="privacy" style="scroll-margin-top:90px">Privacy</h2>
+        <p class="muted">Emails you paste or upload are checked in memory and then thrown away. The email text is never saved.</p>
+        <p class="muted">For single checks, the site logs only the time, the answer, the probability and the word count in <code>results/prediction_log.csv</code>, so usage can be analysed without storing anyone's email.</p>
+        <h2 style="margin-top:28px">Future improvements</h2>
+        <ul class="tips muted">
+          <li>Train on newer and more varied emails.</li>
+          <li>Add link features, such as suspicious domains or a link's text not matching its address.</li>
+          <li>Check the sender's address and email headers.</li>
+          <li>Try a language model such as BERT.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

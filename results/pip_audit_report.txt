@@ -1,0 +1,7 @@
+﻿pip-audit security report
+Run at: 2026-11-26T15:43:52
+Checked: requirements.txt (packages the website needs)
+Command: python -m pip_audit -r requirements.txt --desc
+
+Result:
+No known vulnerabilities found

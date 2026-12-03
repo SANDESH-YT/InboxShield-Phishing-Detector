@@ -1,0 +1,43 @@
+Test #,Category,Test,Status,Detail,Time (ms),Run at
+1,Text cleaning,Converts text to lowercase,PASS,hello world,0.2,2026-12-03T10:25:02
+2,Text cleaning,Replaces links with 'url',PASS,visit url and url now,0.0,2026-12-03T10:25:02
+3,Text cleaning,Replaces email addresses with 'emailaddr',PASS,contact emailaddr today,0.0,2026-12-03T10:25:02
+4,Text cleaning,Removes numbers and punctuation,PASS,win now,0.0,2026-12-03T10:25:02
+5,Text cleaning,Empty or symbol-only text becomes empty,PASS,"['', '', '']",0.0,2026-12-03T10:25:02
+6,Text cleaning,Handles missing values without crashing,PASS,'none',0.0,2026-12-03T10:25:02
+7,Saved model,Model and vectorizer load,PASS,"LogisticRegression, TfidfVectorizer",0.0,2026-12-03T10:25:02
+8,Saved model,Vectorizer has 5000 words,PASS,5000 words,2.5,2026-12-03T10:25:02
+9,Saved model,Model predicts the two classes 0 (Safe) and 1 (Phishing),PASS,"[0, 1]",0.0,2026-12-03T10:25:02
+10,Saved model,Probabilities are between 0% and 100%,PASS,"[85.6, 90.7, 81.8, 2.8, 14.7, 0.7]",9.8,2026-12-03T10:25:02
+11,Model predictions,Clear phishing email 1 is flagged as Phishing,PASS,Phishing (85.6%),0.4,2026-12-03T10:25:02
+12,Model predictions,Clear phishing email 2 is flagged as Phishing,PASS,Phishing (90.7%),0.4,2026-12-03T10:25:02
+13,Model predictions,Clear phishing email 3 is flagged as Phishing,PASS,Phishing (81.8%),0.4,2026-12-03T10:25:02
+14,Model predictions,Clear safe email 1 is marked Safe,PASS,Safe (2.8%),0.4,2026-12-03T10:25:02
+15,Model predictions,Clear safe email 2 is marked Safe,PASS,Safe (14.7%),0.4,2026-12-03T10:25:02
+16,Model predictions,Clear safe email 3 is marked Safe,PASS,Safe (0.7%),0.4,2026-12-03T10:25:02
+17,Website,Home page loads with the email form,PASS,status 200,22.0,2026-12-03T10:25:02
+18,Website,Phishing email shows 'Result: Phishing' and a probability,PASS,result shown,3.3,2026-12-03T10:25:02
+19,Website,Safe email shows 'Result: Safe',PASS,result shown,1.5,2026-12-03T10:25:02
+20,Website,Empty box shows a friendly message,PASS,status 200,0.4,2026-12-03T10:25:02
+21,Website,Numbers and symbols only shows a friendly message,PASS,message shown,0.3,2026-12-03T10:25:02
+22,Website,"Pasted HTML/script is shown as text, not run",PASS,escaped,1.7,2026-12-03T10:25:02
+23,Website,"Very long email (100,000 characters) still works",PASS,status 200,23.9,2026-12-03T10:25:02
+24,Website,Email over 1 MB is refused with a message,PASS,status 413,7.0,2026-12-03T10:25:02
+25,Website,/data page loads with the model scores,PASS,status 200,1157.8,2026-12-03T10:25:02
+26,Website,Unknown page returns 404,PASS,status 404,1.2,2026-12-03T10:25:02
+27,Website,Result shows 'Why this result?' with the words that mattered,PASS,explanation shown,1.8,2026-12-03T10:25:02
+28,Website,"Scan report lists warning signs (urgency, password request, links)",PASS,"Urgent or threatening language, Asks for passwords, Contains 1 link",1.6,2026-12-03T10:25:02
+29,Website,How it works and About pages load,PASS,"[200, 200]",5.7,2026-12-03T10:25:02
+30,Website,"Chart images are served, other files are not",PASS,"chart 200, csv 404",28.0,2026-12-03T10:25:02
+31,Uploads,A phishing .eml file is read and flagged as Phishing,PASS,status 200,4.8,2026-12-03T10:25:02
+32,Uploads,A safe .eml file (plain + HTML parts) is marked Safe,PASS,status 200,3.5,2026-12-03T10:25:02
+33,Uploads,A .txt file is checked,PASS,status 200,2.7,2026-12-03T10:25:02
+34,Uploads,"An .html file is read as text, without running scripts",PASS,status 200,1.8,2026-12-03T10:25:02
+35,Uploads,Several files at once give a results table,PASS,status 200,5.0,2026-12-03T10:25:02
+36,Uploads,A labelled CSV shows the model's accuracy,PASS,status 200,3.3,2026-12-03T10:25:02
+37,Uploads,A CSV without a text column gives a friendly message,PASS,status 200,1.4,2026-12-03T10:25:02
+38,Uploads,Unsupported file types are refused with a message,PASS,status 200,0.7,2026-12-03T10:25:02
+39,Uploads,Submitting without a file gives a friendly message,PASS,status 200,0.6,2026-12-03T10:25:02
+40,Website,Each check is logged without saving the email text,PASS,"15 rows logged, email text saved: False",4.0,2026-12-03T10:25:02
+41,Known limitation,Casual personal message (dataset has few of these),INFO,Phishing (75.0%),0.6,2026-12-03T10:25:02
+42,Known limitation,Adding a link should not make an email look safer,INFO,"without link 72.5%, with link 35.7%",0.8,2026-12-03T10:25:02

@@ -1,0 +1,6 @@
+# Extra tools for checking the project (not needed to run the website).
+# Install with:  pip install -r requirements-dev.txt
+-r requirements.txt
+matplotlib      # charts in results/ (compare_models.py, make_charts.py)
+bandit          # security scan of the Python code
+pip-audit       # checks installed packages for known security problems

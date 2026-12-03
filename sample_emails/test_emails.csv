@@ -1,0 +1,11 @@
+Email Text,Email Type
+"Your account has been suspended. Verify your password immediately at http://secure-verify.example.com or it will be closed.",Phishing Email
+"Hi all, the team lunch is moved to Friday at 1pm. See you there!",Safe Email
+"Congratulations! You have won a free gift card. Click here to claim your prize now.",Phishing Email
+"Please find attached the revised contract for review. Let me know if you have any questions before Friday's call.",Safe Email
+"URGENT: Unusual sign-in detected. Confirm your bank details within 24 hours to avoid losing access.",Phishing Email
+"Thanks for sending the report. I made a few comments on section 3, can we discuss tomorrow?",Safe Email
+"Dear customer, your parcel could not be delivered. Pay the small customs fee here to rearrange delivery.",Phishing Email
+"Reminder: the library will be closed on Monday for the bank holiday.",Safe Email
+"You are eligible for a tax refund. Submit your credit card number to receive your money today.",Phishing Email
+"Hi, I've uploaded the slides for the presentation to the shared folder. Let me know what you think.",Safe Email

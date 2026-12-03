@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page not found - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero compact" style="padding-bottom:96px">
+  <div class="container">
+    <span class="eyebrow">Error 404</span>
+    <h1>This page doesn't exist</h1>
+    <p class="lead">The link may be wrong, or the page may have moved.</p>
+    <div class="btn-row">
+      <a class="btn btn-light" href="/">Go to the checker</a>
+      <a class="btn btn-ghost" href="/data">Data &amp; results</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

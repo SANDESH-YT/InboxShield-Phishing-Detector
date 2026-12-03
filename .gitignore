@@ -1,0 +1,18 @@
+# Dataset files: too big for GitHub and belong to the Kaggle author.
+# Download Phishing_Email.csv yourself (see data/README.md).
+data/*.csv
+data/*.xlsx
+
+# Website usage log (made when the site is used)
+results/prediction_log.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and tools
+.vscode/
+.idea/
+.claude/

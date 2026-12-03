@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}How it works - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero compact">
+  <div class="container">
+    <span class="eyebrow">How it works</span>
+    <h1>How the model decides if an email is phishing</h1>
+    <p class="lead">A plain-English walk-through of the whole process: the data it learned from, how text becomes numbers, and how the final answer is made.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>The pipeline</h2>
+      <p>Every email, whether from the training data or pasted on this site, goes through exactly the same steps.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipe"><div class="k">Step 1</div><div class="t">Email</div><div class="d">Pasted text, or read from a .eml, .txt, .html or .csv file.</div></div>
+      <div class="pipe"><div class="k">Step 2</div><div class="t">Cleaning</div><div class="d">Lowercase, links to "url", addresses to "emailaddr", letters only.</div></div>
+      <div class="pipe"><div class="k">Step 3</div><div class="t">TF-IDF</div><div class="d">Turns the words into 5,000 numbers, one per known word.</div></div>
+      <div class="pipe"><div class="k">Step 4</div><div class="t">Logistic Regression</div><div class="d">Multiplies each number by the word's learned weight and adds them up.</div></div>
+      <div class="pipe"><div class="k">Step 5</div><div class="t">Answer</div><div class="d">A probability from 0% to 100%. Above 50% means phishing.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="grid grid-2" style="gap:48px;align-items:start">
+      <div>
+        <h2>1. Cleaning the text</h2>
+        <p class="muted">Computers treat "Verify", "VERIFY" and "verify!" as different words. Cleaning makes them the same, so the model can learn from them. Specific links and addresses are replaced with one placeholder word each, because every link is different but "there is a link here" is a useful clue.</p>
+        <p class="muted">The same cleaning code (<code>text_cleaning.py</code>) is used for training and on this website. That matters: the model only understands text cleaned exactly the way its training data was.</p>
+      </div>
+      <div class="example-box">
+<span class="c"># Before</span>
+URGENT!! Verify your PayPal account at
+http://paypa1-login.com or email
+help@secure.com within 24 hrs.
+
+<span class="c"># After cleaning</span>
+urgent verify your paypal account at
+<span class="r">url</span> or email <span class="r">emailaddr</span> within hrs
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="gap:48px;align-items:start">
+      <div class="example-box">
+<span class="c"># Example TF-IDF scores for one email</span>
+verify     <span class="r">0.41</span>   <span class="c">common here, rare elsewhere</span>
+account    <span class="r">0.33</span>
+paypal     <span class="r">0.38</span>
+your       <span class="c">removed (a stop word)</span>
+meeting    0.00   <span class="c">not in this email</span>
+...        <span class="c">5,000 words in total</span>
+      </div>
+      <div>
+        <h2>2. Turning words into numbers (TF-IDF)</h2>
+        <p class="muted"><b>TF</b> (term frequency): how often a word appears in <i>this</i> email. <b>IDF</b> (inverse document frequency): how rare the word is across <i>all</i> emails.</p>
+        <p class="muted">Multiplying them gives a high score to words that are frequent in this email but uncommon in general, which are the words that say the most about it. Very common words like "the" and "your" are removed. The vocabulary is limited to the 5,000 most useful words.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="grid grid-2" style="gap:48px;align-items:start">
+      <div>
+        <h2>3. Making the decision (Logistic Regression)</h2>
+        <p class="muted">During training, the model learned a <b>weight</b> for each of the 5,000 words. Words common in phishing emails got positive weights, and words common in normal emails got negative ones.</p>
+        <p class="muted">For a new email, it multiplies each word's TF-IDF score by its weight and adds everything up. The <b>sigmoid function</b> then squeezes that total into a probability between 0 and 1. Above 0.5 (50%), the email is called phishing.</p>
+        <p class="muted">That is also how the "Why this result?" box on the checker works: it shows the words whose score &times; weight was largest in each direction.</p>
+      </div>
+      <div class="card">
+        <h3>Words the model learned</h3>
+        {% if stats %}
+          <p class="small" style="margin-bottom:6px"><b style="color:var(--danger-dark)">Strongest phishing words</b></p>
+          {% for w in stats.top_phishing[:12] %}<span class="chip p">{{ w }}</span>{% endfor %}
+          <p class="small" style="margin:16px 0 6px"><b style="color:var(--safe-dark)">Strongest safe words</b></p>
+          {% for w in stats.top_safe[:12] %}<span class="chip s">{{ w }}</span>{% endfor %}
+        {% else %}
+          <p class="muted">The dataset files weren't found, so the word list can't be shown.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>4. Training and testing</h2>
+      <p>The model was built from the public Kaggle <b>Phishing_Email.csv</b> dataset. After removing empty and duplicate emails, {{ "{:,}".format(stats.total) if stats else "17,535" }} emails remained.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><h3>80% for training</h3><p class="muted small" style="margin:0">{{ "{:,}".format(stats.train_size) if stats else "14,028" }} emails were used to learn the word weights.</p></div>
+      <div class="card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><h3>20% for testing</h3><p class="muted small" style="margin:0">{{ "{:,}".format(stats.test_size) if stats else "3,507" }} emails were kept hidden and only used to measure how well it works on emails it has never seen.</p></div>
+      <div class="card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/></svg></div><h3>Same balance in both</h3><p class="muted small" style="margin:0">The split is stratified, so both parts keep the same mix of safe ({{ stats.safe_pct if stats else "62.6" }}%) and phishing ({{ stats.phishing_pct if stats else "37.4" }}%) emails.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <h2>5. What the scores mean</h2>
+      <p>Measured on the {{ "{:,}".format(stats.test_size) if stats else "3,507" }} test emails.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card metric"><div class="num">{{ stats.accuracy if stats else "97.2" }}%</div><div class="lbl">Accuracy</div><p>Of all emails, how many it got right.</p></div>
+      <div class="card metric"><div class="num">{{ stats.precision if stats else "97.5" }}%</div><div class="lbl">Precision</div><p>When it says "phishing", how often it's correct.</p></div>
+      <div class="card metric"><div class="num">{{ stats.recall if stats else "95.0" }}%</div><div class="lbl">Recall</div><p>Of all real phishing emails, how many it caught.</p></div>
+      <div class="card metric"><div class="num">{{ stats.f1 if stats else "96.2" }}%</div><div class="lbl">F1-score</div><p>Precision and recall combined into one number.</p></div>
+    </div>
+    <p class="muted" style="margin-top:20px">Why not just accuracy? Because {{ stats.safe_pct if stats else "62.6" }}% of the emails are safe, a useless model that always says "safe" would already score {{ stats.safe_pct if stats else "62.6" }}%. Recall shows whether it really catches phishing.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="cta">
+      <div><h2>Try it yourself</h2><p>Paste an email or upload files and see which words drive the decision.</p></div>
+      <a class="btn btn-light" href="/#checker">Check an email</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

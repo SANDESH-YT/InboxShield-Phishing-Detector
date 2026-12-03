@@ -1,0 +1,5 @@
+Model,CV F1 mean,CV F1 std,Accuracy,Precision,Recall,F1,ROC AUC,Brier score,Missed phishing,False alarms,Train time (s)
+Baseline (always Safe),,,0.6262,0.0,0.0,0.0,0.5,,1311,0,0.0
+Naive Bayes,0.9471,0.0053,0.9649,0.9699,0.9352,0.9522,0.9956,0.0283,85,38,2.9965
+Logistic Regression,0.9622,0.004,0.9721,0.9749,0.9497,0.9621,0.9962,0.0277,66,32,2.5782
+Linear SVM,0.9693,0.0039,0.9775,0.9731,0.9664,0.9698,0.9977,0.0168,44,35,2.9094

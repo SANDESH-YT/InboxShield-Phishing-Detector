@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Data & results - {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero compact">
+  <div class="container">
+    <span class="eyebrow">Data &amp; results</span>
+    <h1>The data behind the model</h1>
+    <p class="lead">The model was trained on <b>Phishing_Email.csv</b>, a public Kaggle dataset of real emails labelled "Safe Email" or "Phishing Email". Here is what it contains and how well the model did.</p>
+  </div>
+</section>
+
+{% if not stats %}
+<section class="section">
+  <div class="container">
+    <div class="card">
+      <p style="margin:0">Could not find <b>Phishing_Email.csv</b> and <b>cleaned_emails.csv</b>. Put Phishing_Email.csv in the <b>data</b> folder, then run <code>python clean_data.py</code> to create cleaned_emails.csv.</p>
+    </div>
+  </div>
+</section>
+{% else %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Dataset</h2><p>From the raw file to the emails the model learned from.</p></div>
+    <div class="grid grid-4">
+      <div class="card metric"><div class="num">{{ "{:,}".format(stats.raw_rows) }}</div><div class="lbl">emails in the raw file</div></div>
+      <div class="card metric"><div class="num">{{ stats.missing_text }}</div><div class="lbl">empty emails removed</div></div>
+      <div class="card metric"><div class="num">{{ "{:,}".format(stats.duplicates) }}</div><div class="lbl">duplicates removed</div></div>
+      <div class="card metric"><div class="num">{{ "{:,}".format(stats.total) }}</div><div class="lbl">emails used for training and testing</div></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>Safe vs phishing</h3>
+      <div class="split">
+        <div class="s-safe" style="width: {{ stats.safe_pct }}%">Safe {{ stats.safe_pct }}%</div>
+        <div class="s-phish" style="width: {{ stats.phishing_pct }}%">Phishing {{ stats.phishing_pct }}%</div>
+      </div>
+      <p class="muted small" style="margin:10px 0 0">{{ "{:,}".format(stats.safe_count) }} safe emails and {{ "{:,}".format(stats.phishing_count) }} phishing emails. A typical email has {{ stats.avg_words }} words after cleaning.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head"><h2>How well the model does</h2><p>Tested on {{ "{:,}".format(stats.test_size) }} emails (20%) that the model never saw during training.</p></div>
+    <div class="grid grid-4">
+      <div class="card metric"><div class="num">{{ stats.accuracy }}%</div><div class="lbl">Accuracy</div><p>All answers that were right</p></div>
+      <div class="card metric"><div class="num">{{ stats.precision }}%</div><div class="lbl">Precision</div><p>"Phishing" answers that really were phishing</p></div>
+      <div class="card metric"><div class="num">{{ stats.recall }}%</div><div class="lbl">Recall</div><p>Real phishing emails it caught</p></div>
+      <div class="card metric"><div class="num">{{ stats.f1 }}%</div><div class="lbl">F1-score</div><p>Precision and recall combined</p></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:20px">
+      <div class="card">
+        <h3>Confusion matrix</h3>
+        <table class="cm">
+          <tr><th></th><th>Predicted Safe</th><th>Predicted Phishing</th></tr>
+          <tr><th>Actually Safe</th><td class="good">{{ "{:,}".format(stats.cm[0][0]) }}</td><td class="bad">{{ stats.cm[0][1] }}</td></tr>
+          <tr><th>Actually Phishing</th><td class="bad">{{ stats.cm[1][0] }}</td><td class="good">{{ "{:,}".format(stats.cm[1][1]) }}</td></tr>
+        </table>
+        <p class="muted small" style="margin:12px 0 0">Green: right answers. Red: {{ stats.cm[0][1] }} false alarms and {{ stats.cm[1][0] }} missed phishing emails.</p>
+      </div>
+      <div class="card">
+        <h3>Words the model pays most attention to</h3>
+        <p class="small" style="margin-bottom:4px"><b style="color:var(--danger-dark)">Point towards phishing</b></p>
+        {% for w in stats.top_phishing %}<span class="chip p">{{ w }}</span>{% endfor %}
+        <p class="small" style="margin:14px 0 4px"><b style="color:var(--safe-dark)">Point towards safe</b></p>
+        {% for w in stats.top_safe %}<span class="chip s">{{ w }}</span>{% endfor %}
+        <p class="muted small" style="margin:12px 0 0">"url" stands for any link and "emailaddr" for any email address.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if comparison %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Model comparison</h2><p>Three algorithms trained on the same TF-IDF features and tested on the same emails (<code>compare_models.py</code>).</p></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap" style="border:none;border-radius:0;max-height:none">
+        <table>
+          <tr><th>Model</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Missed phishing</th><th class="num">False alarms</th></tr>
+          {% for r in comparison %}
+          <tr class="{{ 'highlight' if r.used else '' }}">
+            <td>{{ r.model }}{% if r.used %} <span class="tag Safe" style="margin-left:6px">used by this site</span>{% endif %}</td>
+            <td class="num">{{ r.accuracy }}%</td><td class="num">{{ r.precision }}%</td><td class="num">{{ r.recall }}%</td>
+            <td class="num">{{ r.f1 }}%</td><td class="num">{{ "{:,}".format(r.missed) }}</td><td class="num">{{ r.false_alarms }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:12px">Linear SVM scored slightly higher. Logistic Regression is used because it is simpler to explain and its word weights show why it made each decision.</p>
+  </div>
+</section>
+{% endif %}
+
+{% if charts %}
+<section class="section {{ '' if comparison else 'alt' }}" style="padding-top:{{ '0' if comparison else '72px' }}">
+  <div class="container">
+    <div class="section-head"><h2>Charts</h2><p>Made by <code>make_charts.py</code> and <code>compare_models.py</code>, saved in the <code>results</code> folder.</p></div>
+    <div class="grid grid-2">
+      {% for name, title in charts %}
+      <div class="card chart-card"><h3>{{ title }}</h3><a href="{{ url_for('chart', name=name) }}" target="_blank"><img src="{{ url_for('chart', name=name) }}" alt="{{ title }}" loading="lazy"></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head"><h2>Example emails from the dataset</h2><p>Five random emails of each type, first 250 characters.</p></div>
+    <div class="table-wrap" style="max-height:none">
+      <table>
+        <tr><th style="width:110px">Label</th><th>Email text</th></tr>
+        {% for s in stats.samples %}
+        <tr><td><span class="tag {{ s.type }}">{{ s.type }}</span></td><td>{{ s.text }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

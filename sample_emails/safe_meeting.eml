@@ -1,0 +1,27 @@
+From: Sam Taylor <sam.taylor@example.com>
+To: team@example.com
+Subject: Project meeting tomorrow
+Date: Tue, 01 Dec 2026 16:02:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset="utf-8"
+
+Hi team,
+
+Just a reminder that our project meeting is tomorrow at 2pm in room 4.
+Please bring your progress notes and the updated schedule so we can
+plan the next two weeks.
+
+Thanks,
+Sam
+
+--b1
+Content-Type: text/html; charset="utf-8"
+
+<html><body><p>Hi team,</p><p>Just a reminder that our project meeting is tomorrow at 2pm in room 4.
+Please bring your progress notes and the updated schedule so we can plan the next two weeks.</p>
+<p>Thanks,<br>Sam</p></body></html>
+
+--b1--

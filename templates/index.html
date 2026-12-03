@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+
+{% macro icon(name) -%}
+  {%- if name == 'check' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".14" stroke="none"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+  {%- elif name == 'text' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 11h16M4 16h10"/></svg>
+  {%- elif name == 'upload' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+  {%- elif name == 'warn' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 3.5v.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+  {%- elif name == 'ok' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+  {%- elif name == 'scan' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  {%- elif name == 'eye' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  {%- elif name == 'files' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+  {%- elif name == 'table' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+  {%- elif name == 'lock' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  {%- elif name == 'chart' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+  {%- elif name == 'bolt' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+  {%- elif name == 'download' -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+  {%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="pill"><span class="dot">New</span> Upload .eml, .txt and .csv files</span>
+      <h1>Stop phishing emails <span class="grad">before you click.</span></h1>
+      <p class="lead">{{ site_name }} uses machine learning trained on thousands of real emails to tell you in under a second whether an email is phishing, and shows you exactly why.</p>
+      <ul class="checks">
+        <li>{{ icon('check') }} Paste text or upload email files from your computer</li>
+        <li>{{ icon('check') }} See the words and warning signs behind every verdict</li>
+        <li>{{ icon('check') }} Private: nothing you check is ever stored</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-lg" href="#scanner">{{ icon('scan') }} Scan an email</a>
+        <a class="btn btn-light btn-lg" href="/how-it-works">How it works</a>
+      </div>
+      {% if stats %}
+      <div class="hero-stats">
+        <div><div class="num">{{ stats.accuracy }}%</div><div class="lbl">accuracy</div></div>
+        <div><div class="num">{{ stats.recall }}%</div><div class="lbl">phishing caught</div></div>
+        <div><div class="num">{{ "{:,}".format(stats.total) }}</div><div class="lbl">emails learned from</div></div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="scanner" id="scanner">
+      <div class="scanner-head">
+        <span class="scanner-title"><img src="{{ url_for('static', filename='logo.svg') }}" alt=""> Email scanner</span>
+        <span class="live">Model online</span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab {{ 'active' if tab == 'paste' else '' }}" data-tab="paste" role="tab">{{ icon('text') }} Paste text</button>
+        <button type="button" class="tab {{ 'active' if tab == 'upload' else '' }}" data-tab="upload" role="tab">{{ icon('upload') }} Upload files</button>
+      </div>
+
+      <div class="tab-panel {{ 'active' if tab == 'paste' else '' }}" id="panel-paste">
+        <form method="post" action="/#report">
+          <textarea id="email_text" name="email_text" placeholder="Paste the full email here, including the subject line if you have it...">{{ text if tab == 'paste' else '' }}</textarea>
+          <div class="form-actions">
+            <div class="examples">
+              <span>Try:</span>
+              <button type="button" class="chip-btn" onclick="fillExample('phish')">Phishing example</button>
+              <button type="button" class="chip-btn" onclick="fillExample('safe')">Safe example</button>
+              <button type="button" class="chip-btn" onclick="fillExample('clear')">Clear</button>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ icon('scan') }} Scan email</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="tab-panel {{ 'active' if tab == 'upload' else '' }}" id="panel-upload">
+        <form method="post" action="/upload#report" enctype="multipart/form-data">
+          <label class="dropzone" id="dropzone">
+            <div class="dz-icon">{{ icon('upload') }}</div>
+            <div class="big">Drop files here or <span>browse</span></div>
+            <div class="muted small">Up to {{ max_files }} emails, or one CSV with many emails &middot; max {{ max_upload_mb }} MB</div>
+            <input type="file" name="email_files" id="email_files" multiple accept=".eml,.txt,.html,.htm,.csv">
+          </label>
+          <ul class="file-list" id="file-list"></ul>
+          <div class="formats">
+            <span class="format">.eml <span>saved email</span></span>
+            <span class="format">.txt <span>email text</span></span>
+            <span class="format">.html <span>web page</span></span>
+            <span class="format">.csv <span>many emails, with labels to score the model</span></span>
+          </div>
+          <div class="form-actions">
+            <span class="muted small">Files are scanned in memory and never saved.</span>
+            <button type="submit" class="btn btn-primary">{{ icon('scan') }} Scan files</button>
+          </div>
+        </form>
+      </div>
+
+      {% if error %}
+        <div class="alert" role="alert">{{ error }}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if result %}
+<section class="report-section" id="report">
+  <div class="container">
+    <div class="report">
+      <div class="report-head">
+        <h2>Scan report</h2>
+        <span class="meta">
+          {% if source and source.kind == 'file' %}{{ source.name }} &middot; {% endif %}{{ word_count }} words analysed &middot; Logistic Regression + TF-IDF
+        </span>
+      </div>
+      <div class="report-body">
+        {% set dash = 282.7 %}
+        <div class="verdict {{ 'phishing' if result == 'Phishing' else 'safe' }}">
+          <svg class="gauge" viewBox="0 0 220 125" aria-hidden="true">
+            <path class="track" d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke-width="18" stroke-linecap="round"/>
+            <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke-width="18" stroke-linecap="round"
+                  stroke="{{ '#dc2626' if result == 'Phishing' else '#059669' }}"
+                  stroke-dasharray="{{ dash }}" stroke-dashoffset="{{ (dash * (1 - phishing_score / 100)) | round(1) }}"/>
+          </svg>
+          <div class="gauge-num">{{ phishing_score }}%</div>
+          <div class="gauge-cap">Phishing probability: {{ phishing_score }}%</div>
+          <span class="verdict-badge">{{ icon('warn' if result == 'Phishing' else 'ok') }} {{ result | upper }}</span>
+          <h2>Result: {{ result }}</h2>
+          <p>
+            {% if phishing_score >= 80 %}High risk. Don't click links, open attachments or reply with personal details.
+            {% elif phishing_score >= 50 %}Likely phishing. Check the sender and every link very carefully.
+            {% elif phishing_score >= 20 %}Probably safe, but some words look suspicious. Stay careful.
+            {% else %}This looks like a normal email.{% endif %}
+          </p>
+          <div class="split-prob"><span>Safe <b>{{ (100 - phishing_score) | round(1) }}%</b></span><span>Phishing <b>{{ phishing_score }}%</b></span></div>
+        </div>
+
+        <div class="details">
+          {% if source and source.kind == 'file' %}
+          <dl class="file-info">
+            <dt>File</dt><dd>{{ source.name }}</dd>
+            {% if source.sender %}<dt>From</dt><dd>{{ source.sender }}</dd>{% endif %}
+            {% if source.subject %}<dt>Subject</dt><dd>{{ source.subject }}</dd>{% endif %}
+          </dl>
+          {% endif %}
+
+          {% if explanation and (explanation.phishing or explanation.safe) %}
+          <div>
+            <h3>Why this result?</h3>
+            <p class="muted small" style="margin:0">The words in this email with the biggest pull in each direction. Longer bar = bigger effect on the model.</p>
+            <div class="why-cols">
+              <div>
+                <h4 style="color:var(--danger-dark)">Words pointing to phishing</h4>
+                {% for w in explanation.phishing %}
+                  <div class="word-bar p"><span class="w">{{ w.word }}</span><span class="b" style="width: {{ w.width }}%"></span></div>
+                {% else %}<p class="muted small">None</p>{% endfor %}
+              </div>
+              <div>
+                <h4 style="color:var(--safe-dark)">Words pointing to safe</h4>
+                {% for w in explanation.safe %}
+                  <div class="word-bar s"><span class="w">{{ w.word }}</span><span class="b" style="width: {{ w.width }}%"></span></div>
+                {% else %}<p class="muted small">None</p>{% endfor %}
+              </div>
+            </div>
+            <p class="note">"url" means a link and "emailaddr" an email address, because the cleaning step replaces them.</p>
+          </div>
+          {% endif %}
+
+          <div>
+            <h3>Warning signs <span class="count">{{ signs | length }}</span></h3>
+            {% if signs %}
+              <div class="signs">
+                {% for s in signs %}
+                <div class="sign">
+                  <span class="sign-icon">{{ icon('warn') }}</span>
+                  <div><b>{{ s.title }}</b><span>{{ s.detail }}</span>{% if s.evidence %} <code>{{ s.evidence }}</code>{% endif %}</div>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="no-signs">No common warning signs found.</div>
+            {% endif %}
+            <p class="note">These are simple rule checks to help you look at the email yourself. The verdict comes from the machine learning model.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if batch %}
+{% set s = batch.summary %}
+<section class="report-section" id="report">
+  <div class="container">
+    <div class="report">
+      <div class="report-head">
+        <h2>Scan report: {{ batch.source.name }}</h2>
+        <button type="button" class="btn btn-soft" onclick="downloadResults()">{{ icon('download') }} Download results (CSV)</button>
+      </div>
+      <div class="batch-body">
+        {% if batch.source.kind == 'csv' %}
+          <p class="muted small">Email text read from column <code>{{ batch.source.text_col }}</code>{% if batch.source.label_col %}, real labels from <code>{{ batch.source.label_col }}</code>{% else %}. No label column was found, so accuracy can't be measured{% endif %}.</p>
+        {% endif %}
+        <div class="batch-stats">
+          <div class="stat blue"><div class="num">{{ "{:,}".format(s.checked) }}</div><div class="lbl">emails checked</div></div>
+          <div class="stat red"><div class="num">{{ "{:,}".format(s.phishing) }}</div><div class="lbl">flagged as phishing</div></div>
+          <div class="stat green"><div class="num">{{ "{:,}".format(s.safe) }}</div><div class="lbl">marked safe</div></div>
+          {% if s.skipped %}<div class="stat"><div class="num">{{ s.skipped }}</div><div class="lbl">skipped (empty or unreadable)</div></div>{% endif %}
+          {% if s.accuracy is defined %}
+            <div class="stat blue"><div class="num">{{ s.accuracy }}%</div><div class="lbl">accuracy ({{ "{:,}".format(s.correct) }} of {{ "{:,}".format(s.labelled) }} right)</div></div>
+            <div class="stat red"><div class="num">{{ s.missed }}</div><div class="lbl">phishing emails missed</div></div>
+            <div class="stat"><div class="num">{{ s.false_alarms }}</div><div class="lbl">false alarms</div></div>
+          {% endif %}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tr>
+              <th>File / row</th><th>Email</th><th>Result</th><th class="num">Phishing %</th>
+              {% if s.accuracy is defined %}<th>Real label</th><th>Right?</th>{% endif %}
+            </tr>
+            {% for r in batch.rows %}
+            <tr>
+              <td style="white-space:nowrap">{{ r.name }}</td>
+              <td>{% if r.subject %}<b>{{ r.subject }}</b><br>{% endif %}<span class="muted">{{ r.preview }}</span></td>
+              {% if r.error %}
+                <td><span class="tag grey">{{ r.error }}</span></td><td class="num">-</td>
+                {% if s.accuracy is defined %}<td></td><td></td>{% endif %}
+              {% else %}
+                <td><span class="tag {{ r.result }}">{{ r.result }}</span></td>
+                <td class="num">{{ r.phishing_score }}%</td>
+                {% if s.accuracy is defined %}
+                  <td>{% if r.actual %}<span class="tag {{ r.actual }}">{{ r.actual }}</span>{% endif %}</td>
+                  <td>{% if r.correct is not none %}{% if r.correct %}<span class="tick">&#10003;</span>{% else %}<span class="cross">&#10007;</span>{% endif %}{% endif %}</td>
+                {% endif %}
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% if batch.hidden %}<p class="note">Showing the first {{ batch.rows | length }} of {{ "{:,}".format(batch.all_rows | length) }} rows. The download has all of them.</p>{% endif %}
+        <script type="application/json" id="batch-data">{{ batch.all_rows | tojson }}</script>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="trust">
+  <div class="container">
+    <span class="lbl">Built with</span>
+    <span class="tech">Python</span>
+    <span class="tech">scikit-learn</span>
+    <span class="tech">Flask</span>
+    <span class="tech">pandas</span>
+    <span class="tech">Kaggle dataset</span>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">How it works</span>
+      <h2>From email to verdict in four steps</h2>
+      <p>The model learned from thousands of real emails which words appear in phishing and which in normal emails.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Add an email</h3><p>Paste the text, or upload .eml, .txt, .html or .csv files from your computer.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Clean the text</h3><p>Lowercase it, turn links into "url" and addresses into "emailaddr", and remove numbers and symbols.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Turn words into numbers</h3><p>TF-IDF scores the 5,000 most useful words by how important each one is in this email.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Get the verdict</h3><p>Logistic Regression weighs every word and gives a phishing probability from 0% to 100%.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:32px"><a class="btn btn-light" href="/how-it-works">Read the full explanation &rarr;</a></p>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Features</span>
+      <h2>Everything you need to check an email</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card feature"><div class="feature-icon">{{ icon('eye') }}</div><h3>Explainable results</h3><p>See which words pushed the verdict towards phishing or safe, not just a yes or no.</p></div>
+      <div class="card feature"><div class="feature-icon">{{ icon('files') }}</div><h3>Upload real emails</h3><p>Check saved .eml emails from Outlook, Gmail or Thunderbird, plus .txt and .html files.</p></div>
+      <div class="card feature"><div class="feature-icon">{{ icon('table') }}</div><h3>Test whole datasets</h3><p>Upload a CSV of emails. With a label column, you get the accuracy, misses and false alarms.</p></div>
+      <div class="card feature"><div class="feature-icon">{{ icon('warn') }}</div><h3>Warning sign checks</h3><p>Highlights urgency, requests for passwords, prize offers, generic greetings and links.</p></div>
+      <div class="card feature"><div class="feature-icon">{{ icon('lock') }}</div><h3>Private by design</h3><p>Emails are checked in memory and thrown away. The email text is never saved.</p></div>
+      <div class="card feature"><div class="feature-icon">{{ icon('bolt') }}</div><h3>Fast</h3><p>A single email is checked in milliseconds. Even 18,000 emails take only a few seconds.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if stats %}
+<section class="section dark">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Performance</span>
+      <h2>Tested on {{ "{:,}".format(stats.test_size) }} emails it had never seen</h2>
+      <p>20% of the dataset was kept hidden during training and only used to measure the model.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card metric"><div class="num">{{ stats.accuracy }}%</div><div class="lbl">Accuracy</div><p>All answers that were right</p></div>
+      <div class="card metric"><div class="num">{{ stats.precision }}%</div><div class="lbl">Precision</div><p>"Phishing" answers that were correct</p></div>
+      <div class="card metric"><div class="num">{{ stats.recall }}%</div><div class="lbl">Recall</div><p>Real phishing emails caught</p></div>
+      <div class="card metric"><div class="num">{{ stats.f1 }}%</div><div class="lbl">F1-score</div><p>Precision and recall combined</p></div>
+    </div>
+    <p style="text-align:center;margin-top:32px"><a class="btn btn-light" href="/data">See all results &rarr;</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:start;gap:56px">
+      <div>
+        <span class="eyebrow">Stay safe</span>
+        <h2>Warning signs of a phishing email</h2>
+        <p class="muted">The model looks for patterns in the words. You can spot many of the same signs yourself.</p>
+        <ul class="tips">
+          <li><b>Urgency or threats:</b> "your account will be closed in 24 hours".</li>
+          <li><b>Requests for details:</b> passwords, card numbers or bank logins. Real companies don't ask by email.</li>
+          <li><b>Prizes that are too good:</b> "You have won", "claim your free gift".</li>
+          <li><b>Odd links:</b> hover over a link. Does the address really belong to the company?</li>
+          <li><b>Generic greetings:</b> "Dear customer" instead of your name.</li>
+          <li><b>Unexpected attachments:</b> especially .zip, .exe or Office files that ask to enable macros.</li>
+        </ul>
+      </div>
+      <div>
+        <span class="eyebrow">FAQ</span>
+        <h2>Frequently asked questions</h2>
+        <details><summary>Is my email saved anywhere?</summary><p>No. The email text is checked and then thrown away. Only the time, verdict, probability and word count of single checks are logged.</p></details>
+        <details><summary>How do I save an email as a file?</summary><p>Gmail: open the email, click &#8942; &gt; Download message (.eml). Outlook (desktop): drag the email to your desktop, or File &gt; Save As &gt; Text Only. Thunderbird: File &gt; Save As &gt; File.</p></details>
+        <details><summary>Can I test the model on my own dataset?</summary><p>Yes. Upload a CSV with an email text column. If it also has a label column (for example "Email Type" with "Phishing Email" / "Safe Email", or "label" with 1 / 0), you'll see the accuracy, missed phishing emails and false alarms.</p></details>
+        <details><summary>How accurate is it?</summary><p>On {{ "{:,}".format(stats.test_size) if stats else "3,507" }} test emails it had never seen, it was right {{ stats.accuracy if stats else "97.2" }}% of the time. See <a href="/data">Data &amp; results</a>.</p></details>
+        <details><summary>Can it be wrong?</summary><p>Yes. It only reads words, so it doesn't check who really sent the email or where links go. Read the <a href="/about#limitations">limitations</a>.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding:0">
+  <div class="container">
+    <div class="cta">
+      <div><h2>Got a suspicious email right now?</h2><p>Scan it in seconds. Free, private, and it explains its answer.</p></div>
+      <a class="btn btn-light btn-lg" href="#scanner">Scan an email</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Tabs
+  document.querySelectorAll(".tab").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+      document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Example emails
+  var examples = {
+    phish: "Dear customer, your account has been suspended. Verify your password immediately by clicking http://secure-login-verify.example.com or your account will be closed within 24 hours. Winner! Claim your free prize now.",
+    safe: "Hi team, just a reminder that our project meeting is tomorrow at 2pm in room 4. Please bring your progress notes and the updated schedule. Thanks, Sam.",
+    clear: ""
+  };
+  function fillExample(kind) {
+    var box = document.getElementById("email_text");
+    box.value = examples[kind];
+    box.focus();
+  }
+
+  // Upload: drag and drop + list of chosen files
+  var drop = document.getElementById("dropzone");
+  var input = document.getElementById("email_files");
+  var list = document.getElementById("file-list");
+  function showFiles() {
+    list.innerHTML = "";
+    Array.prototype.forEach.call(input.files, function (f) {
+      var li = document.createElement("li");
+      li.textContent = f.name + " (" + Math.max(1, Math.round(f.size / 1024)) + " KB)";
+      list.appendChild(li);
+    });
+  }
+  input.addEventListener("change", showFiles);
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("dragging"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("dragging"); });
+  });
+  drop.addEventListener("drop", function (e) { input.files = e.dataTransfer.files; showFiles(); });
+
+  // Download batch results as CSV
+  function downloadResults() {
+    var rows = JSON.parse(document.getElementById("batch-data").textContent);
+    var header = ["File / row", "Subject", "Email preview", "Result", "Phishing %", "Real label", "Correct"];
+    var quote = function (v) {
+      v = (v === null || v === undefined) ? "" : String(v);
+      if (/^[=+\-@]/.test(v)) { v = "'" + v; }   // stop Excel treating text as a formula
+      return '"' + v.replace(/"/g, '""') + '"';
+    };
+    var lines = [header.map(quote).join(",")];
+    rows.forEach(function (r) {
+      lines.push([r.name, r.subject, r.preview, r.error || r.result, r.phishing_score, r.actual,
+                  r.correct === null || r.correct === undefined ? "" : (r.correct ? "Yes" : "No")].map(quote).join(","));
+    });
+    var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "scan_results.csv";
+    a.click();
+  }
+
+  // Scroll to the report (or the error) after scanning
+  var target = document.getElementById("report") || document.querySelector(".alert");
+  if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+</script>
+{% endblock %}

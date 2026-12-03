@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }} - {{ site_tagline }}{% endblock %}</title>
+  <meta name="description" content="{{ site_name }} checks whether an email is phishing or safe using a machine learning model trained on 17,500 real emails.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set nav = [("/", "Scanner"), ("/how-it-works", "How it works"), ("/data", "Data & results"), ("/about", "About")] %}
+
+  <div class="topbar">
+    <b>Free &amp; private:</b> emails you check are never stored. &nbsp;&middot;&nbsp; Explainable AI that shows why it decided.
+  </div>
+
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="/" aria-label="{{ site_name }} home">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
+        <span class="brand-text">
+          <span class="brand-name">{{ name_main }}<span>{{ name_accent }}</span></span>
+          <span class="brand-tag">{{ site_tagline }}</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('open')" aria-label="Open menu">Menu</button>
+      <nav class="nav-links" id="nav-links">
+        {% for href, label in nav %}
+          <a href="{{ href }}" class="{{ 'active' if request.path == href else '' }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <a class="btn btn-primary nav-cta" href="/#scanner">Scan an email</a>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
+            <span class="brand-text">
+              <span class="brand-name">{{ name_main }}<span>{{ name_accent }}</span></span>
+            </span>
+          </a>
+          <p>Machine learning that spots phishing emails from their language, and explains every decision. Built with TF-IDF and Logistic Regression on a public Kaggle dataset of real emails.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <a href="/#scanner">Email scanner</a>
+          <a href="/#scanner">File upload</a>
+          <a href="/how-it-works">How it works</a>
+        </div>
+        <div>
+          <h4>Model</h4>
+          <a href="/data">Dataset</a>
+          <a href="/data">Test results</a>
+          <a href="/data">Model comparison</a>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <a href="/about">About</a>
+          <a href="/about#limitations">Limitations</a>
+          <a href="/about#privacy">Privacy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 {{ site_name }}. A student machine learning project.</span>
+        <span>For learning purposes. Don't rely on it alone to judge real emails.</span>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
